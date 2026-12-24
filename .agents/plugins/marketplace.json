@@ -1,0 +1,20 @@
+{
+  "name": "sideleaf-tools",
+  "interface": {
+    "displayName": "Sideleaf"
+  },
+  "plugins": [
+    {
+      "name": "sideleaf",
+      "source": {
+        "source": "local",
+        "path": "./plugins/sideleaf"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

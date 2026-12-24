@@ -1,0 +1,5 @@
+interface:
+  display_name: "Sideleaf"
+  short_description: "Make a visual explanation the reader can explore offline"
+  brand_color: "#125E50"
+  default_prompt: "Use $sideleaf to explain this through a visual example I can explore and edit."
