@@ -14,8 +14,14 @@ Choose the composition, type, palette, illustration and interaction together. A 
 - Look for the part of the explanation that can become visible. Show the object itself, draw the comparison or make a consequence tangible. Let a reader see what stays fixed when something changes. Use a still image when the whole relationship is easier to see at once.
 - Choose colours that suit the material and give each a job. A hue might identify a species across drawings, a change in lightness might encode depth, or the background might signal the time of day. Pair meaningful colour with labels, shape or pattern. Check contrast on the actual background.
 - Give every word a purpose. Prefer a label beside its subject to a paragraph describing it. Link the title or meaningful noun directly. Cut repeated captions, instructions for obvious controls and decorative headings. Keep units, uncertainty, sources and necessary instructions near the affected claim.
-- Set English in a voice that fits the work. Break headlines at natural phrases. For Chinese editorial pieces, consider a strong Song-style title with lighter questions and clear sans-serif controls. Check actual glyphs, punctuation, line breaks and font weights. Judge mixed scripts by apparent size and baseline.
 - When given an example, inspect how the design works as a reader uses it. Carry over the qualities the user values while allowing a different subject to lead elsewhere.
+
+## Make the reading order visible
+
+- Start with alignment, indentation and space. Leave more room above a heading than below it. Keep a label close to its value or control and leave a larger gap before the next group. Add a divider only where spacing leaves a boundary unclear.
+- Use a small, consistent set of type sizes for recurring roles. Try a change in weight before adding another size or colour. Judge the typeface with real paragraphs, numbers and the smallest labels. Match mixed scripts and inline code by apparent size, weight and baseline. For Chinese editorial pieces, consider a strong Song-style title with lighter questions and clear sans-serif controls.
+- For sustained English prose, start with a maximum width of `45ch` to `65ch` and a unitless line height around `1.5`. Let the column narrow with the viewport. Give longer lines a little more leading. Let diagrams and comparisons use the width they need.
+- Use tighter line spacing for multiline headings than for body text. Large titles may benefit from closer letter spacing, small all-caps labels from a little more. Break at natural phrases. On the web, try `text-wrap: balance` for short headings and `text-wrap: pretty` for paragraphs. Keep a number and its unit together with a nonbreaking space where appropriate. Avoid hard breaks that only work at one width.
 
 ## Decide what belongs in view
 
@@ -30,6 +36,8 @@ Choose interactions by the decision. Use an aligned comparison when the reader n
 ## Build and check
 
 For a standalone web artifact, prefer one readable UTF-8 HTML file with inline CSS, scripts and assets. Include a descriptive title, document language and viewport. Provide accessible names, keyboard operation, visible focus and text equivalents for meaningful graphics. Honour reduced motion. Keep source files alongside a compiled build when the build is difficult to edit.
+
+Zoom out until the words are hard to read. Can you still see where to start, which elements belong together and what comes next? At reading size, check actual glyphs, punctuation and line breaks across widths. Look for clipped descenders, isolated final words and conspicuous gaps. If using an embedded font, check that its fallback keeps labels legible and the layout stable while it loads.
 
 Inspect the actual viewport at wide, short and narrow sizes, including both sides of a layout change. Try the longest label and an extreme value. Can the reader still see what changed and why? Recompose before reducing type, clipping content or hiding the principle. Allow scrolling when space or text zoom requires it. Check that linked views agree, verify the result independently and test offline behaviour. Repeat affected checks after fixes. Report any verification gaps.
 
