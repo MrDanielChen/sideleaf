@@ -25,7 +25,9 @@ The subject guides the type, palette, illustration and interaction. A still diag
 
 ## Codex Cloud
 
-Select this repository for a cloud task. The [repository instructions](AGENTS.md) point to the bundled [skill](plugins/sideleaf/skills/sideleaf/SKILL.md). No desktop installation, server or account keys are needed to author plain HTML.
+Choose the Cloud environment containing this repository. Start with “Use the Sideleaf skill in this repo.” and ask your question. Open the returned HTML link to try the preview beside your chat. After an edit, click the latest link if the viewer still shows the old version.
+
+Selecting the environment alone can give you a text answer. The [repository instructions](AGENTS.md) point to the bundled [skill](plugins/sideleaf/skills/sideleaf/SKILL.md). No desktop installation, server or account keys are needed to author plain HTML.
 
 Try asking Codex to add a second independently adjustable pendulum to `examples/pendulum.html`. Review the diff, then open the resulting HTML locally. A headless task returns the file and checks it can run in its environment.
 

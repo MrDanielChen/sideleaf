@@ -1,6 +1,6 @@
 ---
 name: sideleaf
-description: Create and revise standalone visual artifacts, illustrated explanations, interactive comparisons, diagrams and small tools. Use when a reader would benefit from seeing a process, exploring a relationship or revisiting a substantial answer. Keep short answers and explicit text-only requests in chat.
+description: Create and revise visual explanations, interactive comparisons, diagrams and small tools. Use for everyday “why” and “how” questions when seeing a process or changing a variable would clarify the answer, even if the user never mentions a visual format. Keep simple facts and explicit text-only requests in chat.
 ---
 
 # Sideleaf
@@ -17,11 +17,21 @@ Choose the composition, type, palette, illustration and interaction together. A 
 - Set English in a voice that fits the work. Break headlines at natural phrases. For Chinese editorial pieces, consider a strong Song-style title with lighter questions and clear sans-serif controls. Check actual glyphs, punctuation, line breaks and font weights. Judge mixed scripts by apparent size and baseline.
 - When given an example, inspect how the design works as a reader uses it. Carry over the qualities the user values while allowing a different subject to lead elsewhere.
 
+## Decide what belongs in view
+
+Ask what the reader needs to see together to understand the answer. Compare a few ways to show it using the actual content. Judge how quickly the eye finds the subject, follows a change and sees why it happened. Balance detail, open space, type size and colour contrast. If two things compete for attention, soften the less important one. If a large empty area pushes the explanation off screen, use that space.
+
+When the relationship is the point, keep the subject, its controls and the key explanation visible together in one screen where they fit. A wide panel can pair a phenomenon with the diagram that explains it. In a narrow panel keep the object and its controls together, then place the explanation directly below. Reserve disclosures for optional detail. Let longer work flow naturally.
+
+Compose related views as one picture. Let a shared baseline, a continuous landscape, a repeated mark or a common scale lead the eye from the subject to its explanation. Use spacing and alignment to group details. A strong boundary should convey a real distinction. Inspect the whole page at a glance and check for accidental seams, abrupt colour changes or two competing focal points when the layout shifts.
+
+Choose interactions by the decision. Use an aligned comparison when the reader needs to see alternatives at once, named choices for distinct cases, a slider for a continuum, or direct manipulation when position matters. Make the starting state informative and the current choice obvious without colour. Keep the result in sight as the reader acts.
+
 ## Build and check
 
 For a standalone web artifact, prefer one readable UTF-8 HTML file with inline CSS, scripts and assets. Include a descriptive title, document language and viewport. Provide accessible names, keyboard operation, visible focus and text equivalents for meaningful graphics. Honour reduced motion. Keep source files alongside a compiled build when the build is difficult to edit.
 
-Use available browser tools to inspect the result at its intended size and at a narrow panel width. Exercise the main interaction and an edge case. Check that linked views agree, verify the underlying result independently and test offline behaviour. Fix issues and repeat the affected checks. If rendering is unavailable, do the checks the environment supports and say what remains unverified.
+Inspect the actual viewport at wide, short and narrow sizes, including both sides of a layout change. Try the longest label and an extreme value. Can the reader still see what changed and why? Recompose before reducing type, clipping content or hiding the principle. Allow scrolling when space or text zoom requires it. Check that linked views agree, verify the result independently and test offline behaviour. Repeat affected checks after fixes. Report any verification gaps.
 
 Two optional Node helpers live beside this file. Resolve paths relative to the skill folder. Neither helper installs dependencies or runs a server.
 
