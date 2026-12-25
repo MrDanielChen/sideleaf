@@ -23,7 +23,7 @@ Ask what the reader needs to see together to understand the answer. Compare a fe
 
 When the relationship is the point, keep the subject, its controls and the key explanation visible together in one screen where they fit. A wide panel can pair a phenomenon with the diagram that explains it. In a narrow panel keep the object and its controls together, then place the explanation directly below. Reserve disclosures for optional detail. Let longer work flow naturally.
 
-Compose related views as one picture. Let a shared baseline, a continuous landscape, a repeated mark or a common scale lead the eye from the subject to its explanation. Use spacing and alignment to group details. A strong boundary should convey a real distinction. Inspect the whole page at a glance and check for accidental seams, abrupt colour changes or two competing focal points when the layout shifts.
+Compose related views as one picture. Carry a shared horizon, scale or colour cue from the subject to its explanation. Align the visible shapes, text baselines and control tracks by eye, checking their positions after rendering. Uneven margins inside an illustration can throw off the alignment even when its box is centred. Let the controls echo the artwork while remaining easy to recognise and operate. Reserve strong boundaries for real distinctions. Check for seams and drifting labels while resizing or changing a value.
 
 Choose interactions by the decision. Use an aligned comparison when the reader needs to see alternatives at once, named choices for distinct cases, a slider for a continuum, or direct manipulation when position matters. Make the starting state informative and the current choice obvious without colour. Keep the result in sight as the reader acts.
 
