@@ -2,7 +2,7 @@
 
 A Codex plugin for visual answers beside the conversation. Each piece is an editable HTML file that works offline.
 
-[![A pendulum, its period and the first cycle highlighted on a graph](examples/pendulum.png)](examples/pendulum.html)
+[![A pendulum, its period and the first cycle highlighted on a graph]](examples/pendulum.png)
 
 **Try the [pendulum](examples/pendulum.html).** Download the HTML and open it in a browser. Move the slider from 25 cm to 100 cm. The gold arc grows, and one trip takes twice as long.
 
