@@ -1,13 +1,13 @@
 {
   "name": "sideleaf",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "description": "Build editable, self-contained visual explanations and interactive tools in Codex.",
   "keywords": ["artifacts", "design", "illustration", "visualization", "offline"],
   "skills": "./skills/",
   "interface": {
     "displayName": "Sideleaf",
-    "shortDescription": "Turn a question into an illustration or interactive tool",
-    "longDescription": "Create a visual explanation in the reader’s language. Show it alongside the conversation when a preview is available, or deliver a standalone file that works offline.",
+    "shortDescription": "Visual explanations and tools",
+    "longDescription": "Create an illustrated explanation or interactive tool in the reader’s language. Review the layout, typography and controls, then deliver an editable HTML file that works offline. Show it beside the conversation when a preview is available.",
     "category": "Productivity",
     "brandColor": "#125E50",
     "logo": "./assets/icon.svg",

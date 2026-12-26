@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>There’s no orange ink in this orange</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #fbf7ec;
+  --ink: #172e27;
+  --accent: #b83a09;
+  --muted: #4c6055;
+  --rule: #c3c5b6;
+  --wash: #eeecdf;
+  --measure: min(1160px, 90vw);
+  --small: .9375rem;
+}
+* { box-sizing: border-box }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 1.0625rem/1.5 "Helvetica Neue", Arial, sans-serif }
+main { container-type: inline-size; overflow-wrap: anywhere }
+h1, h2, p, figure { margin: 0 }
+h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 500; text-wrap: balance }
+h1 { font-size: clamp(2.625rem, 5.4vw, 4.75rem); line-height: 1.02; letter-spacing: -.045em }
+h1 span { display: inline-block; max-width: 100% }
+em { color: var(--accent) }
+h2 { font-size: clamp(2rem, 3.7vw, 2.875rem); line-height: 1.08; letter-spacing: -.025em }
+p { max-width: 57ch; text-wrap: pretty }
+button { color: inherit; background: transparent; font: inherit; border: 0; cursor: pointer; padding: 0 }
+button, label { min-height: 44px; touch-action: manipulation }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px }
+.intro, .press, .closer, footer { width: var(--measure); margin: auto }
+.intro, .press { display: grid; grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); gap: min(3.6vw, 48px) }
+.intro { align-items: end; padding-block: clamp(28px, 4.1vw, 58px) 24px }
+.intro p { padding-bottom: 5px }
+.press { align-items: center; margin-bottom: clamp(38px, 5vw, 74px) }
+.sheet { min-width: 0 }
+canvas { display: block; width: 100%; height: auto }
+#proof { aspect-ratio: 820 / 500 }
+.details { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 5px; margin-top: 10px }
+.details button { font-weight: 600; padding: 0 18px; border: 1px solid var(--rule) }
+.details button:hover, label:hover { background: var(--wash) }
+.details button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--paper) }
+.plates { min-width: 0 }
+.tools, .plate { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+.tools { border-bottom: 2px solid; flex-wrap: wrap; row-gap: 0 }
+.tools button { text-underline-offset: 4px; text-decoration: underline; font-size: var(--small) }
+.tools button:disabled { text-decoration: none; color: var(--muted); cursor: default }
+.plate { padding: 8px 4px; border-bottom: 1px solid var(--rule); cursor: pointer; font-weight: 600 }
+.plate canvas { width: 29%; aspect-ratio: 620/500 }
+.plate:has(input:not(:checked)) canvas { opacity: .45 }
+.plate input { accent-color: var(--ink); width: 22px; height: 22px; margin: 0 2px 0 auto; cursor: pointer; flex-shrink: 0 }
+#reading { min-height: 4.5em; margin-top: 18px }
+.band { background: var(--ink); color: var(--paper); padding: clamp(36px, 6vw, 88px) 0 }
+.closer, footer { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: min(6vw, 88px) }
+.closer p, footer p { margin-top: 14px }
+.scale { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-variant-numeric: tabular-nums; text-align: center }
+.scale canvas { margin-bottom: 8px; aspect-ratio: 1 }
+footer { padding: clamp(32px, 5vw, 72px) 0; align-items: start }
+.note { color: var(--muted); font-size: var(--small) }
+@media (max-height: 755px) {
+  .intro { padding-block: 18px 8px }
+  h1 { font-size: clamp(2.625rem, min(5.4vw, 7.8vh), 3.5rem) }
+  .sheet { width: min(100%, max(380px, 85vh)); justify-self: center }
+  .plate { padding-block: 4px }
+  .plate canvas { max-width: max(55px, 14vh) }
+  .press { margin-bottom: 20px }
+  #reading { margin-top: 10px }
+}
+@container (max-width: 46rem) {
+  .intro, .closer, footer { grid-template-columns: 1fr; max-width: 640px; gap: 20px }
+  .intro { padding-bottom: 12px; gap: 12px }
+  .intro p { padding: 0 }
+  .press { grid-template-columns: minmax(0, 1.45fr) minmax(13rem, 1fr); gap: 20px; max-width: 640px }
+  .plate { gap: 8px; padding: 4px 0 }
+  .plate canvas { width: 30%; max-width: 72px }
+}
+@container (max-width: 34rem) {
+  .press { grid-template-columns: 1fr }
+  .plate-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px }
+  #reading { margin-top: 14px; min-height: 3em }
+  @media (max-height: 755px) {
+    .sheet { width: min(100%, max(320px, 56vh)) }
+  }
+}
+@container (max-width: 30rem) {
+  h1 { font-size: clamp(2rem, 9.6vw, 2.75rem) }
+  .details button { padding-inline: 13px }
+  .plate-list { column-gap: 16px }
+  .plate { font-size: 1rem }
+}
+@container (max-width: 24rem) {
+  .plate canvas { width: 23% }
+  .details button { padding-inline: 9px }
+  #reading { min-height: 4.5em }
+}
+@container (max-width: 21rem) {
+  .plate canvas { display: none }
+}
+@container (max-width: 17rem) {
+  .plate-list { grid-template-columns: 1fr }
+  .scale { grid-template-columns: 1fr 1fr }
+  #reading { min-height: 6em }
+}
+@media (forced-colors: active) {
+  .details button[aria-pressed=true] { outline: 2px solid ButtonText; outline-offset: -5px }
+  .plate canvas { forced-color-adjust: none; background: var(--paper) }
+  .plate:has(input:not(:checked)) canvas { opacity: 1 }
+}
+</style>
+</head>
+<body>
+<main>
+<header class="intro">
+  <h1>There’s no <span>orange ink</span> in this <em>orange.</em></h1>
+  <p>A press layers dots of cyan, magenta, yellow and black (CMYK). Turn off yellow to see how the peel changes.</p>
+</header>
+<figure class="press" aria-label="Four-colour print simulator">
+  <div class="sheet">
+    <canvas id="proof" width="1640" height="1000" role="img" aria-label="An orange, a cut half and their leaves, with a magnified detail of the print."></canvas>
+    <div class="details" role="group" aria-label="Magnify part of the print">
+      <button type="button" aria-pressed="true">Peel</button>
+      <button type="button" aria-pressed="false">Leaf</button>
+      <button type="button" aria-pressed="false">Shadow</button>
+    </div>
+  </div>
+  <div class="plates" role="group" aria-labelledby="plate-title">
+    <div class="tools"><strong id="plate-title">Ink plates</strong><button id="restore" type="button" disabled>Restore all inks</button></div>
+    <div class="plate-list">
+      <label class="plate"><canvas aria-hidden="true"></canvas>Cyan<input type="checkbox" checked></label>
+      <label class="plate"><canvas aria-hidden="true"></canvas>Magenta<input type="checkbox" checked></label>
+      <label class="plate"><canvas aria-hidden="true"></canvas>Yellow<input type="checkbox" checked></label>
+      <label class="plate"><canvas aria-hidden="true"></canvas>Black<input type="checkbox" checked></label>
+    </div>
+    <p id="reading" role="status"></p>
+  </div>
+</figure>
+<section class="band">
+  <div class="closer">
+    <div>
+      <h2>Bigger dots make a darker tint</h2>
+      <p>This pattern of dots is called a halftone. Each square uses the same magenta ink. The percentage shows how much paper it covers.</p>
+    </div>
+    <figure class="scale" aria-label="Magenta dots covering a quarter, half, three quarters and all of the paper">
+      <div><canvas aria-hidden="true"></canvas>25%</div>
+      <div><canvas aria-hidden="true"></canvas>50%</div>
+      <div><canvas aria-hidden="true"></canvas>75%</div>
+      <div><canvas aria-hidden="true"></canvas>100%</div>
+    </figure>
+  </div>
+</section>
+<footer>
+  <div>
+    <h2>When would you use orange ink?</h2>
+    <p>If four inks can’t match the orange you need, a printer can mix a <strong>spot colour</strong> and print it with a separate plate.</p>
+  </div>
+  <p class="note">This simulation draws four dot patterns at different angles and combines them on screen. A real print also depends on how the inks spread and how the paper reflects light.</p>
+</footer>
+</main>
+<script>
+'use strict';
+const $ = selector => document.querySelector(selector);
+const proof = $('#proof');
+const controls = [...document.querySelectorAll('.plate input')];
+const details = [...document.querySelectorAll('.details button')];
+const width = proof.width, height = proof.height;
+const art = document.createElement('canvas');
+art.width = width;
+art.height = height;
+const brush = art.getContext('2d');
+brush.scale(2, 2);
+brush.lineCap = 'round';
+
+function shape(path, fill, stroke, line = 1) {
+  const outline = new Path2D(path);
+  if (fill) { brush.fillStyle = fill; brush.fill(outline); }
+  if (stroke) { brush.strokeStyle = stroke; brush.lineWidth = line; brush.stroke(outline); }
+}
+function oval(x, y, rx, ry, fill, angle = 0) {
+  brush.beginPath();
+  brush.ellipse(x, y, rx, ry, angle, 0, 2 * Math.PI);
+  brush.fillStyle = fill;
+  brush.fill();
+}
+// Repeatable marks keep the drawing registered when the plates change.
+let seed = 158;
+function random() {
+  seed = (1664525 * seed + 1013904223) >>> 0;
+  return seed / 4294967296;
+}
+
+function leaf(x, y, angle, length, breadth) {
+  brush.save();
+  brush.translate(x, y);
+  brush.rotate(angle);
+  brush.scale(length / 240, breadth / 110);
+  const outline = 'M0 0 C58 -66 105 -58 158 -51 S216 -13 240 -15 C213 -5 202 42 132 45 Q56 48 0 0Z';
+  shape(outline, '#207354', '#153c2b', 2);
+  brush.clip(new Path2D(outline));
+  shape('M0 0Q110 -17 240 -15L245 60H-5Z', '#104331');
+  shape('M11 -3Q76 -56 161 -44Q67 -46 11 -3', '#7aaa47');
+  for (let i = 0; i < 11; i++) {
+    const u = i * 20 + 6, v = -.12 * u + .00024 * u * u;
+    shape('M'+u+' '+v+'q28 -6 64 -63', null, '#79974d', 1.3);
+    shape('M'+u+' '+v+'q27 3 79 54', null, '#518555', .95);
+  }
+  shape('M0 0Q100 -15 240 -15Q114 -12 0 4', '#bdd368');
+  brush.restore();
+}
+
+function wholeOrange() {
+  const peel = 'M222 111 C185 109 121 131 83 185 C40 249 45 350 104 405 C160 463 248 465 316 435 C397 404 431 331 419 241 C410 156 307 98 255 107 Q232 117 222 111Z';
+  shape(peel, '#ff8300', '#b34506', 2);
+  brush.save();
+  brush.clip(new Path2D(peel));
+  shape('M24 237C130 319 314 311 352 109L446 125L455 489L6 460Z', '#fa5703');
+  shape('M42 273C121 418 392 334 386 194L472 250L392 470L150 486Z', '#db3c05');
+  shape('M90 388Q215 470 316 336L345 470H96Z', '#a3370d');
+  shape('M66 212Q133 98 275 121Q215 143 218 173C157 183 91 201 65 263Z', '#ffb909');
+  // The pores are smaller near the rim, where the surface turns away.
+  for (let i = 0; i < 3900; i++) {
+    const a = random() * 2 * Math.PI, r = Math.sqrt(random());
+    const x = 231 + r * 180 * Math.cos(a), y = 283 + r * 172 * Math.sin(a);
+    const mark = .35 + random() * 1.7;
+    oval(x, y, mark, mark * (.95 - .72 * r), random() < .6 ? '#bf350670' : '#ffdc6180', a + Math.PI / 2);
+  }
+  for (let i = 0; i < 300; i++) {
+    const a = random() * 6.28, r = Math.sqrt(random());
+    oval(126 + r * 43 * Math.cos(a), 198 + r * 29 * Math.sin(a) - r * 30 * Math.cos(a),
+      1 + random() * 2, 1.2, '#fff3ad', -.8);
+  }
+  brush.restore();
+  // Calyx, branch and leaves.
+  shape('M224 105Q249 99 284 106L250 116L273 129Q245 128 230 121Q208 129 188 132L205 118L171 117L210 108Z', '#465224');
+  shape('M221 117Q224 70 162 26L170 18Q229 55 235 114Z','#644522','#352c1b', 2);
+  shape('M165 22Q223 60 225 115', null, '#988735', 4);
+  leaf(203, 68, 2.82, 210, 94);
+  leaf(219, 88, -.15, 289, 100);
+  leaf(294, 87, .39, 212, 70);
+}
+
+function halfOrange() {
+  brush.save();
+  brush.translate(444, 317);
+  brush.rotate(.19);
+  brush.scale(1, .84);
+  oval(-16, 23, 162, 165, '#eb5105');
+  oval(-11, 15, 168, 163, '#ff9503');
+  oval(0, 0, 162, 162, '#ffe7ab');
+  oval(0, 0, 152, 152, '#fff6d6');
+  for (let i = 0; i < 620; i++) {
+    const a = random() * Math.PI * 2, r = 148 + random() * 13;
+    oval(r * Math.cos(a), r * Math.sin(a), random() * 3, 1, '#eaab3e99', a);
+  }
+  for (let wedge = 0; wedge < 10; wedge++) {
+    brush.rotate(Math.PI / 5);
+    brush.save();
+    const segment = 'M16 2Q86 1 125 4Q149 4 143 32Q141 57 121 76Q116 81 104 73L14 12Q6 6 16 2Z';
+    shape(segment, ['#ff9700','#ffb000','#ff7800'][wedge % 3], '#f8cc56', 1.8);
+    brush.clip(new Path2D(segment));
+    for (let i = 0; i < 150; i++) {
+      const a = random() * .64, r = 24 + Math.sqrt(random()) * 130;
+      const col = ['#ffe275a0','#fa5d0477','#ffb100a0','#ffffbe9c'][i % 4];
+      oval(r * Math.cos(a), r * Math.sin(a), 3 + random() * 10, .4 + random() * 1.8, col, a + random() * .18);
+    }
+    brush.restore();
+  }
+  oval(0, 0, 10, 9, '#ffe294');
+  brush.restore();
+}
+
+brush.fillStyle = 'white';
+brush.fillRect(0, 0, 820, 500);
+oval(318, 445, 289, 34, '#c7cfc2');
+oval(332, 444, 241, 25, '#718678');
+oval(313, 439, 201, 19, '#263e37');
+wholeOrange();
+halfOrange();
+
+// Idealised subtractive printing. Each bit switches one plate on or off.
+const inks = [
+  { name:'cyan',    tint:[0, .65, .85], angle:15 },
+  { name:'magenta', tint:[.94, 0, .38], angle:75 },
+  { name:'yellow',  tint:[1, .9, .02],  angle:0 },
+  { name:'black',   tint:[.10,.14,.12], angle:45 }
+];
+const colours = Array.from({length:16}, (_, mask) => {
+  const rgb = [251, 247, 236];
+  for (const [i, ink] of inks.entries()) {
+    if (mask & (1 << i)) for (let j=0; j<3; j++) rgb[j] *= ink.tint[j];
+  }
+  return new Uint32Array(new Uint8ClampedArray([...rgb, 255]).buffer)[0];
+});
+
+// Dot coverage equals the area of a circle clipped to a unit square.
+// Store thresholds once so the large drawing and the loupe use the same screen.
+const threshold = Float32Array.from({length:2049}, (_, i) => {
+  const r2 = i / 4096;
+  const spills = r2 <= .25 ? 0 : 4 * (r2 * Math.acos(.5 / Math.sqrt(r2)) - .5 * Math.sqrt(r2 - .25));
+  return Math.PI * r2 - spills;
+});
+const pitch = 8;
+function makeScreen(angle, spacing) {
+  const c = Math.cos(angle * Math.PI / 180) / spacing;
+  const s = Math.sin(angle * Math.PI / 180) / spacing;
+  return (x, y, amount) => {
+    if (amount <= 0 || amount >= 1) return amount >= 1;
+    const u = x*c + y*s, v = y*c - x*s;
+    const dx = u - Math.round(u), dy = v - Math.round(v);
+    return amount > threshold[Math.round((dx*dx + dy*dy) * 4096)];
+  };
+}
+const screens = inks.map(ink => makeScreen(ink.angle, pitch));
+const pixels = brush.getImageData(0, 0, width, height).data;
+function platesAt(x, y) {
+  const p = 4 * (Math.floor(y) * width + Math.floor(x));
+  const r = pixels[p], g = pixels[p+1], b = pixels[p+2];
+  const max = Math.max(r, g, b);
+  if (r === 255 && g === 255 && b === 255) return 0;
+  if (!max) return 8;
+  return (screens[0](x, y, 1-r/max) ? 1 : 0) |
+         (screens[1](x, y, 1-g/max) ? 2 : 0) |
+         (screens[2](x, y, 1-b/max) ? 4 : 0) |
+         (screens[3](x, y, 1-max/255) ? 8 : 0);
+}
+
+function screenMap(w, h, sample) {
+  const map = new Uint8Array(w * h);
+  for (let y=0; y<h; y++) for (let x=0; x<w; x++) {
+    map[y*w+x] = sample(x+.5, y+.5);
+  }
+  return map;
+}
+function printPlates(ctx, map, mask, transparent = false) {
+  const image = ctx.createImageData(ctx.canvas.width, ctx.canvas.height);
+  const data = new Uint32Array(image.data.buffer);
+  for (let i=0; i<map.length; i++) {
+    const ink = map[i] & mask;
+    data[i] = transparent && !ink ? 0 : colours[ink];
+  }
+  ctx.putImageData(image, 0, 0);
+}
+
+const view = proof.getContext('2d');
+const plates = screenMap(width, height, platesAt);
+const samples = [
+  {x:246, y:211, name:'peel'},
+  {x:363, y:51, name:'leaf'},
+  {x:108, y:444, name:'shadow'}
+];
+const lens = document.createElement('canvas');
+lens.width = lens.height = 432;
+const zoom = 6;
+for (const point of samples) {
+  point.map = screenMap(lens.width, lens.height, (x,y) =>
+    platesAt(point.x*2 + (x-lens.width/2)/zoom, point.y*2 + (y-lens.height/2)/zoom));
+}
+// A thumbnail shows what is on its plate even when that plate is off.
+document.querySelectorAll('.plate canvas').forEach((canvas, i) => {
+  printPlates(brush, plates, 1 << i, true);
+  canvas.width = 310;
+  canvas.height = 250;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(art, 0, 0, 1240, 1000, 0, 0, 310, 250);
+});
+// Eight complete cells across, with each dot centred inside its cell.
+const cell = 56, straight = makeScreen(0, cell);
+document.querySelectorAll('.scale canvas').forEach((canvas, i) => {
+  canvas.width = canvas.height = cell * 8;
+  const swatch = screenMap(canvas.width, canvas.height, (x,y) =>
+    straight(x + cell/2, y + cell/2, (i+1)/4) ? 2 : 0);
+  printPlates(canvas.getContext('2d'), swatch, 2);
+});
+
+function magnify(point, mask) {
+  const cx = 698, cy = 132, radius = lens.width/4;
+  const angle = Math.atan2(cy - point.y, cx - point.x);
+  const dx = Math.cos(angle), dy = Math.sin(angle), r = radius/zoom;
+  printPlates(lens.getContext('2d'), point.map, mask);
+  view.save();
+  view.scale(proof.width/820, proof.height/500);
+  view.beginPath();
+  view.moveTo(point.x + dx*r, point.y + dy*r);
+  view.lineTo(cx - dx*radius, cy - dy*radius);
+  view.moveTo(point.x + r, point.y);
+  view.arc(point.x, point.y, r, 0, 2*Math.PI);
+  view.moveTo(cx + radius, cy);
+  view.arc(cx, cy, radius, 0, 2*Math.PI);
+  view.strokeStyle = '#fbf7ec';
+  view.lineWidth = 5;
+  view.stroke();
+  view.strokeStyle = '#172e27';
+  view.lineWidth = 2;
+  view.stroke();
+  view.beginPath();
+  view.arc(cx, cy, radius-1, 0, 2*Math.PI);
+  view.clip();
+  view.drawImage(lens, cx-radius, cy-radius, radius*2, radius*2);
+  view.restore();
+}
+
+function explain(part, mask) {
+  if (!mask) return 'All four plates are off. Only the paper is left.';
+  const cyan = mask & 1, magenta = mask & 2, yellow = mask & 4, black = mask & 8;
+  if (part === 'peel') {
+    if (magenta && yellow) return 'From a distance, magenta dots on yellow look orange.';
+    if (magenta) return 'Without yellow, magenta dots stand out on the paper.';
+    if (yellow) return 'With magenta off, you can see the yellow underneath.';
+    return black ? 'Only a few black flecks remain on the peel.' : 'Cyan alone leaves this patch of peel blank.';
+  }
+  if (part === 'leaf') {
+    if (cyan && yellow) return black ? 'Cyan and yellow make green. Black deepens the folds.' : 'Without black the green leaf looks lighter.';
+    if (yellow) return 'Add cyan to turn the yellow leaf green again.';
+    if (cyan) return 'The leaf turns blue without its layer of yellow.';
+    return black ? 'The black plate preserves the shape and veins of the leaf.' : 'There’s no magenta in this part of the leaf.';
+  }
+  if (black) return 'Black dots get smaller near the edge of the shadow.';
+  if (cyan || yellow) return 'Without black, only a faint tint remains in the shadow.';
+  return 'The magenta plate leaves the shadow blank.';
+}
+
+// Average the fine dot pattern at the actual display size to prevent moiré.
+let previousMask;
+function render(mask, point) {
+  if (mask !== previousMask) {
+    printPlates(brush, plates, mask);
+    previousMask = mask;
+  }
+  const w = Math.min(width, Math.round(proof.clientWidth * window.devicePixelRatio));
+  if (!w) return;
+  if (proof.width !== w) {
+    proof.width = w;
+    proof.height = Math.round(w * height/width);
+  }
+  view.imageSmoothingQuality = 'high';
+  view.drawImage(art, 0, 0, proof.width, proof.height);
+  magnify(point, mask);
+}
+
+let selected = 0;
+function update() {
+  const mask = controls.reduce((bits, box, i) => bits | (box.checked ? 1 << i : 0), 0);
+  const point = samples[selected];
+  render(mask, point);
+  details.forEach((button,i) => button.setAttribute('aria-pressed', i===selected));
+  $('#restore').disabled = mask === 15;
+  $('#reading').textContent = explain(point.name, mask);
+  const active = inks.filter((ink, i) => mask & (1<<i)).map(ink => ink.name);
+  proof.setAttribute('aria-label', mask ? 'An orange, a cut half and leaves printed in ' +
+    active.join(', ') + '. The magnifier shows the ' + point.name + '.' : 'Blank paper. All plates are off.');
+}
+controls.forEach(box => box.addEventListener('change', update));
+details.forEach((button, i) => button.addEventListener('click', () => { selected = i; update(); }));
+$('#restore').addEventListener('click', () => {
+  controls.forEach(box => box.checked = true);
+  update();
+  controls[0].focus({preventScroll:true});
+});
+update();
+new ResizeObserver(() => render(previousMask, samples[selected])).observe(proof);
+</script>
+</body>
+</html>

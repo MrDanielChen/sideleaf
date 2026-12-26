@@ -8,6 +8,7 @@ const root = path.resolve(__dirname,'..');
 const read = p => fs.readFileSync(path.join(root,p),'utf8');
 const plugin = 'plugins/sideleaf';
 const skill = plugin+'/skills/sideleaf';
+const {viewports} = require('../'+skill+'/scripts/check.cjs');
 
 test('marketplace, plugin and skill agree', () => {
   const market=JSON.parse(read('.agents/plugins/marketplace.json'));
@@ -27,6 +28,27 @@ test('both optional helpers support dependency-free help', () => {
     const file=path.join(root,skill,'scripts',name+'.cjs');
     assert.match(execFileSync(process.execPath,[file,'--help'],{encoding:'utf8'}),/Usage:/);
   }
+});
+
+test('the skill links to its packaged 20-point UI review', () => {
+  const ref = 'references/ui-review.md';
+  assert.ok(read(skill+'/SKILL.md').includes(']('+ref+')'));
+  const checks = [...read(skill+'/'+ref).matchAll(/^(\d+)\. \S/gm)];
+  assert.deepEqual(checks.map(m=>Number(m[1])), Array.from({length:20},(_,i)=>i+1));
+});
+
+test('the checker preserves width-only output and names explicit viewport captures', () => {
+  assert.deepEqual(viewports([]), [
+    {width:390,height:844,files:['390.png']},
+    {width:768,height:900,files:['768.png']},
+    {width:1280,height:900,files:['1280.png']}
+  ]);
+  assert.deepEqual(viewports(['768','768x400'])[1],
+    {width:768,height:400,files:['768x400.png','768x400-viewport.png']});
+  for (const bad of ['','-1','239','4097','720x','x900','720x0','720x4097','320.1','320x500x700','--other']) {
+    assert.throws(()=>viewports([bad]),/Usage/);
+  }
+  assert.throws(()=>viewports(['390x844','0390x844']),/Usage/);
 });
 
 test('the offline pendulum responds to input and starts paused for reduced motion', () => {

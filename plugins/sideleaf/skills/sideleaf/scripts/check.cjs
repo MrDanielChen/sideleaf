@@ -17,40 +17,82 @@ function localBrowser(project) {
   return chromium.launch({headless:true,executablePath});
 }
 
+const usage = 'Usage: node check.cjs FILE.html SCRATCH_DIR [WIDTH|WIDTHxHEIGHT ...] [--dark]\n' +
+  'Use 240–4096 pixels per dimension. Explicit heights also save the first viewport.';
+
+function viewports(sizes) {
+  const names = new Set();
+  return (sizes.length ? sizes : ['390','768','1280']).map(size => {
+    if (!/^\d+(?:x\d+)?$/.test(size)) throw Error(usage);
+    const [width,height] = size.split('x').map(Number);
+    const name = height === undefined ? String(width) : width+'x'+height;
+    if (names.has(name) || width<240 || width>4096 || height<240 || height>4096) throw Error(usage);
+    names.add(name);
+    const files = [name+'.png'];
+    if (height !== undefined) files.push(name+'-viewport.png');
+    return {width, height:height ?? (width<600 ? 844 : 900), files};
+  });
+}
+
 async function main() {
-  const [input, dir, ...sizes] = process.argv.slice(2);
-  const usage = 'Usage: node check.cjs FILE.html SCRATCH_DIR [WIDTH ...]';
+  const [input, dir, ...options] = process.argv.slice(2);
   if (input==='--help') return console.log(usage);
-  const widths = sizes.length ? sizes.map(Number) : [390,768,1280];
-  if (!input || !dir || widths.some(n=>!Number.isInteger(n)||n<240||n>4096)) throw Error(usage);
+  if (!input || !dir) throw Error(usage);
+  const colorScheme = options.includes('--dark') ? 'dark' : 'light';
+  const views = viewports(options.filter(s=>s!=='--dark'));
   const file = fs.realpathSync(input);
   if (!/\.html?$/i.test(file) || !fs.statSync(file).isFile()) throw Error(usage);
   const url = pathToFileURL(file).href;
+  const memoryURL = 'https://sideleaf.invalid/index.html';
+  let source = 'file';
   fs.mkdirSync(dir,{recursive:true});
-  for (const name of ['report.json',...widths.map(n=>n+'.png')]) {
+  for (const name of ['report.json',...views.flatMap(v=>v.files)]) {
     if (fs.existsSync(path.join(dir,name))) throw Error('Use a fresh scratch directory.');
   }
   const browser = await localBrowser(path.dirname(file));
   const results = [];
   try {
-    for (const width of widths) {
+    for (const {width,height,files} of views) {
       const errors = new Set();
-      const context = await browser.newContext({viewport:{width,height:width<600?844:900},
+      const context = await browser.newContext({viewport:{width,height},colorScheme,
         offline:true,serviceWorkers:'block',reducedMotion:'reduce'});
       try {
         const page = await context.newPage();
         page.on('pageerror',e=>errors.add(e.message));
         page.on('console',msg=>{ if(msg.type()==='error') errors.add(msg.text().slice(0,300)); });
         page.on('request',r=>{
-          if(!/^(data|blob|about):/.test(r.url()) && r.url().split('#')[0]!==url)
+          const documentURL = source==='file' ? url : memoryURL;
+          if(!/^(data|blob|about):/.test(r.url()) && r.url().split('#')[0]!==documentURL)
             errors.add('External dependency: '+r.url().split(/[?#]/)[0].slice(0,240));
         });
-        await page.goto(url,{waitUntil:'load',timeout:15000});
+        const navigation = {waitUntil:'load',timeout:15000};
+        if (source==='file') {
+          try { await page.goto(url,navigation); }
+          catch (error) {
+            if (!error.message.includes('net::ERR_BLOCKED_BY_ADMINISTRATOR')) throw error;
+            source = 'memory';
+          }
+        }
+        if (source==='memory') {
+          // Managed browsers can disable file: navigation. Serve only the supplied
+          // HTML in memory. Relative resources still resolve and fail offline.
+          const body = fs.readFileSync(file);
+          await page.route(memoryURL,route=>route.fulfill({contentType:'text/html; charset=utf-8',body}));
+          await page.goto(memoryURL,navigation);
+        }
         await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r())));});
         const stats = await page.evaluate(()=>{
           const doc=document.documentElement;
+          const brokenLinks = [...document.links].map(a=>a.getAttribute('href'))
+            .filter(href=>href?.startsWith('#')).filter(href=>{
+              let id = href.slice(1).split(':~:')[0];
+              try { id=decodeURIComponent(id); } catch { /* A literal percent is valid in an id. */ }
+              return id && id.toLowerCase()!=='top' && !document.getElementById(id) &&
+                ![...document.anchors].some(a=>a.name===id);
+            });
           return {
             title:document.title,lang:doc.lang,height:doc.scrollHeight,
+            brokenLinks,
             overflow:Math.max(0,doc.scrollWidth-doc.clientWidth),
             loadMs:Math.round(performance.getEntriesByType('navigation')[0].loadEventEnd),
             empty:!document.body.innerText.trim() && !document.querySelector('canvas,svg,img,video'),
@@ -66,9 +108,12 @@ async function main() {
         if(stats.empty) errors.add('No visible content detected');
         if(stats.overflow>1) errors.add('Horizontal page overflow');
         if(stats.brokenImages) errors.add('Broken image');
+        if(stats.brokenLinks.length) errors.add('Missing jump link target');
         if(stats.unnamed.length) errors.add('Check accessible control names');
-        await page.screenshot({path:path.join(dir,width+'.png'),fullPage:true,animations:'disabled',timeout:15000});
-        results.push({width,...stats,errors:[...errors]});
+        const screenshot = {animations:'disabled',timeout:15000};
+        if (files[1]) await page.screenshot({...screenshot,path:path.join(dir,files[1])});
+        await page.screenshot({...screenshot,path:path.join(dir,files[0]),fullPage:true});
+        results.push({width,viewportHeight:height,colorScheme,source,files,...stats,errors:[...errors]});
       } finally { await context.close(); }
     }
   } finally { await browser.close(); }
@@ -78,4 +123,4 @@ async function main() {
   if(results.some(result=>result.errors.length)) process.exitCode=1;
 }
 if (require.main===module) main().catch(e=>{console.error(e.message);process.exitCode=1;});
-module.exports={localBrowser};
+module.exports={localBrowser,viewports};
